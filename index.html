@@ -1,13 +1,243 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Power Up -Js Flex-</title>
+    <title>POWER UP | Suplementos Deportivos Premium</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css">
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
-    
+    <!-- Encabezado -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="#" class="logo">
+                <i data-lucide="zap" class="logo-icon"></i>
+                <span>POWER<span class="highlight">UP</span></span>
+            </a>
+            
+            <div class="search-bar">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="search-input" placeholder="Buscar proteínas, creatinas, vitaminas...">
+            </div>
+            
+            <button id="cart-toggle-btn" class="cart-btn" aria-label="Abrir carrito">
+                <i data-lucide="shopping-bag"></i>
+                <span id="cart-badge" class="cart-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Bienvenida -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <span class="hero-tag">Bienvenido a Power Up </span>
+            <h1>La mejor calidad en suplementos</h1>
+            <p>Alcanza tu mejor versión con nosotros.</p>
+            <a href="#store-section" class="btn btn-primary">Explorar Catálogo <i data-lucide="arrow-down" class="btn-icon"></i></a>
+        </div>
+        <div class="hero-glow"></div>
+    </section>
+
+    <!-- Tienda -->
+    <section id="store-section" class="store-section">
+        <div class="store-container">
+            <aside class="filter-panel">
+                <div class="filter-group">
+                    <h3>Categorías</h3>
+                    <div class="category-buttons">
+                        <button class="category-btn active" data-category="all">
+                            <i data-lucide="layout-grid"></i> Todos
+                        </button>
+                        <button class="category-btn" data-category="Proteina">
+                            <i data-lucide="dumbbell"></i> Proteínas
+                        </button>
+                        <button class="category-btn" data-category="Creatina">
+                            <i data-lucide="zap"></i> Creatinas
+                        </button>
+                        <button class="category-btn" data-category="Vitamina">
+                            <i data-lucide="shield-check"></i> Vitaminas
+                        </button>
+                        <button class="category-btn" data-category="Quemador de grasa">
+                            <i data-lucide="flame"></i> Quemadores
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3>Ordenar por</h3>
+                    <select id="sort-select" class="custom-select">
+                        <option value="default">Relevancia</option>
+                        <option value="price-asc">Precio: Menor a Mayor</option>
+                        <option value="price-desc">Precio: Mayor a Menor</option>
+                        <option value="alphabetical">Nombre: A - Z</option>
+                    </select>
+                </div>
+            </aside>
+
+            <main class="products-main">
+                <div id="loader" class="loader-container">
+                    <div class="spinner"></div>
+                    <p>Cargando suplementos...</p>
+                </div>
+                
+                <div id="no-products-msg" class="no-products-msg hidden">
+                    <i data-lucide="package-search"></i>
+                    <p>No se encontraron productos que coincidan con tu búsqueda.</p>
+                    <button id="clear-filters-btn" class="btn btn-secondary btn-sm">Limpiar Filtros</button>
+                </div>
+
+                <div id="products-grid" class="products-grid hidden">
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- Carrito Lateral (Drawer) -->
+    <div id="cart-drawer-overlay" class="cart-drawer-overlay"></div>
+    <aside id="cart-drawer" class="cart-drawer">
+        <div class="cart-header">
+            <h2><i data-lucide="shopping-cart"></i> Tu Carrito</h2>
+            <button id="cart-close-btn" class="close-btn" aria-label="Cerrar carrito">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        
+        <div id="cart-items-container" class="cart-items-container">
+            <div class="cart-empty-message">
+                <i data-lucide="shopping-basket"></i>
+                <p>Tu carrito está vacío</p>
+                <span>Empieza a comprar y veras aqui los productos</span>
+            </div>
+        </div>
+        
+        <div id="cart-footer" class="cart-footer hidden">
+            <div class="cart-summary">
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="summary-line highlight-line">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+            </div>
+            
+            <div class="cart-actions">
+                <button id="clear-cart-btn" class="btn btn-danger-outline">
+                    <i data-lucide="trash-2"></i> Vaciar
+                </button>
+                <button id="checkout-btn" class="btn btn-primary">
+                    Proceder al Pago <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal de Checkout -->
+    <div id="checkout-modal" class="checkout-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button id="checkout-close-btn" class="close-btn" aria-label="Cerrar modal">
+                <i data-lucide="x"></i>
+            </button>
+            
+            <div class="modal-header">
+                <h2><i data-lucide="credit-card"></i> Completar tu Pedido</h2>
+                <p>Por favor, ingresa los datos de entrega y método de pago.</p>
+            </div>
+            
+            <form id="checkout-form" class="checkout-form">
+                <div class="form-group">
+                    <label for="checkout-name">Nombre Completo</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="checkout-name" required placeholder="Mansilla Nazareno">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="checkout-email">Correo Electrónico</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="email" id="checkout-email" required placeholder="mansillitacorreo@gmail.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="checkout-address">Dirección de Entrega</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="map-pin" class="input-icon"></i>
+                        <input type="text" id="checkout-address" required placeholder="Av Rivadavia 300, La Rioja">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkout-phone">Teléfono de Contacto</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="phone" class="input-icon"></i>
+                            <input type="tel" id="checkout-phone" required placeholder="38042224444">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="checkout-payment">Método de Pago</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="wallet" class="input-icon"></i>
+                            <select id="checkout-payment" class="custom-select" required>
+                                <option value="" disabled selected>Selecciona...</option>
+                                <option value="tarjeta">Tarjeta de Crédito / Débito</option>
+                                <option value="transferencia">Transferencia Bancaria</option>
+                                <option value="efectivo">Efectivo / Rapipago / Pago Fácil</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="checkout-totals">
+                    <div class="totals-row">
+                        <span>Productos a comprar:</span>
+                        <span id="checkout-items-count">0 items</span>
+                    </div>
+                    <div class="totals-row total-highlight">
+                        <span>Total a abonar:</span>
+                        <span id="checkout-total-price">$0.00</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i data-lucide="check-circle-2"></i> Finalizar Compra
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pie de Página (Footer) -->
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="#" class="logo">
+                    <i data-lucide="zap" class="logo-icon"></i>
+                    <span>POWER<span class="highlight">UP</span></span>
+                </a>
+                <p>Tu aliado en nutrición deportiva. Productos originales de la máxima calidad.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Proyecto Final</h4>
+                <p>Curso de JavaScript Flex - Coderhouse</p>
+                <p>Estudiante: Nazareno Mansilla</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="script.js"></script>
 </body>
 </html>
